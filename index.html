@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quant Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">📈</div>
+      <div>
+        <div class="logo-text">Quant</div>
+        <div class="logo-sub">Simulator</div>
+      </div>
+    </div>
+    <nav>
+      <a class="nav-link active" data-page="dashboard"><span class="icon">⬛</span> Overview</a>
+      <a class="nav-link" data-page="simulation"><span class="icon">〰️</span> GBM Simulator</a>
+      <a class="nav-link" data-page="options"><span class="icon">Σ</span> Options Pricing</a>
+    </nav>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span style="color:#94a3b8;font-size:11px;">API Status</span>
+      <div style="font-size:13px;margin-top:4px;font-weight:600;">All systems operational</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main>
+
+    <!-- Dashboard Page -->
+    <div class="page active" id="page-dashboard">
+      <div class="hero-text">Quantitative Analytics</div>
+      <div class="hero-sub">Advanced financial modeling toolkit. Run Geometric Brownian Motion simulations and price complex derivatives.</div>
+
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-label">System Engine</div>
+          <div class="metric-value success">Active</div>
+          <div class="metric-sub">Express + Quant Libs</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">MC Max Paths</div>
+          <div class="metric-value">100k+</div>
+          <div class="metric-sub">Parallel Execution</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Pricing Models</div>
+          <div class="metric-value">2</div>
+          <div class="metric-sub">Monte Carlo & Analytical</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Latency</div>
+          <div class="metric-value success">&lt;50ms</div>
+          <div class="metric-sub">P99 Response Time</div>
+        </div>
+      </div>
+
+      <div class="tool-grid">
+        <div class="tool-card primary-glow">
+          <div class="tool-icon primary-icon">〰️</div>
+          <h2>GBM Simulation</h2>
+          <p>Simulate thousands of potential future asset paths using Geometric Brownian Motion calibrated to historical market data.</p>
+          <button class="btn btn-primary nav-btn" data-page="simulation">Launch Simulator →</button>
+        </div>
+        <div class="tool-card accent-glow">
+          <div class="tool-icon accent-icon">Σ</div>
+          <h2>Options Pricing</h2>
+          <p>Price European options using both Monte Carlo simulations and the analytical Black-Scholes formula side by side.</p>
+          <button class="btn btn-accent nav-btn" data-page="options">Price Options →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simulation Page -->
+    <div class="page" id="page-simulation">
+      <div class="page-header">
+        <div class="page-icon primary-icon">〰️</div>
+        <div>
+          <div class="page-title">GBM Simulation</div>
+          <div class="page-sub">Geometric Brownian Motion calibrated to historical data</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card sticky-card">
+          <div class="card-title">⚙ Parameters</div>
+          <div class="card-sub">Configure simulation bounds</div>
+
+          <form id="sim-form" class="form">
+            <div class="field">
+              <label>Asset Ticker</label>
+              <input type="text" id="sim-ticker" value="AAPL" placeholder="AAPL" />
+            </div>
+            <div class="field">
+              <label>Historical Period</label>
+              <select id="sim-period">
+                <option value="1mo">1 Month</option>
+                <option value="3mo">3 Months</option>
+                <option value="6mo">6 Months</option>
+                <option value="1y">1 Year</option>
+                <option value="2y">2 Years</option>
+                <option value="5y" selected>5 Years</option>
+                <option value="10y">10 Years</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Days to Simulate</label>
+                <input type="number" id="sim-days" value="252" min="1" max="1000" />
+              </div>
+              <div class="field">
+                <label>Num Paths</label>
+                <input type="number" id="sim-paths" value="10000" min="100" max="100000" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Random Seed (optional)</label>
+              <input type="number" id="sim-seed" placeholder="None" />
+            </div>
+            <button type="submit" class="btn btn-primary w-full" id="sim-btn">Run Simulation</button>
+            <div id="sim-error" class="error-box" style="display:none;"></div>
+          </form>
+        </div>
+
+        <div class="results-area" id="sim-results">
+          <div class="empty-state">
+            <div class="empty-icon">〰️</div>
+            <div class="empty-title">Awaiting Parameters</div>
+            <div class="empty-sub">Enter an asset ticker and configure the parameters to run a Monte Carlo GBM simulation.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Options Page -->
+    <div class="page" id="page-options">
+      <div class="page-header">
+        <div class="page-icon accent-icon">Σ</div>
+        <div>
+          <div class="page-title">Options Pricing</div>
+          <div class="page-sub">Compare Analytical vs Monte Carlo models</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card sticky-card">
+          <div class="card-title">⚙ Contract Details</div>
+          <div class="card-sub">European option parameters</div>
+
+          <form id="opt-form" class="form">
+            <div class="toggle-row">
+              <button type="button" class="toggle-btn active" id="toggle-call" onclick="setOptionType('call')">Call Option</button>
+              <button type="button" class="toggle-btn" id="toggle-put" onclick="setOptionType('put')">Put Option</button>
+            </div>
+            <input type="hidden" id="opt-type" value="call" />
+
+            <div class="field-row">
+              <div class="field">
+                <label>Asset Price (S)</label>
+                <input type="number" id="opt-price" value="100" step="0.01" />
+              </div>
+              <div class="field">
+                <label>Strike Price (K)</label>
+                <input type="number" id="opt-strike" value="100" step="0.01" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Volatility (σ)</label>
+                <input type="number" id="opt-sigma" value="0.2" step="0.01" />
+              </div>
+              <div class="field">
+                <label>Risk-Free Rate (r)</label>
+                <input type="number" id="opt-rate" value="0.05" step="0.001" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Time (Years)</label>
+                <input type="number" id="opt-time" value="1" step="0.01" />
+              </div>
+              <div class="field">
+                <label>MC Paths</label>
+                <input type="number" id="opt-paths" value="10000" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-accent w-full" id="opt-btn">Calculate Price</button>
+            <div id="opt-error" class="error-box" style="display:none;"></div>
+          </form>
+        </div>
+
+        <div class="results-area" id="opt-results">
+          <div class="empty-state">
+            <div class="empty-icon">Σ</div>
+            <div class="empty-title">No Pricing Data</div>
+            <div class="empty-sub">Configure the option parameters to evaluate the contract using both Black-Scholes and Monte Carlo models.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
